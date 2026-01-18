@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c10" />
+  <meta name="description" content="TipTracker Pro – Trinkgeld schnell erfassen, auswerten und exportieren." />
+  <title>TipTracker Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500,700&family=Inter:wght@400,500,600,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg0:#07080b;
+      --bg1:#0b0c10;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.085);
+      --stroke: rgba(255,255,255,.12);
+      --stroke2: rgba(255,255,255,.20);
+      --text: rgba(255,255,255,.92);
+      --dim: rgba(255,255,255,.75); /* Kontrast leicht erhöht */
+      --muted: rgba(255,255,255,.65); /* Kontrast leicht erhöht */
+      --mint:#42ffb7;
+      --lime:#c8ff61;
+      --danger:#ff4d4d;
+      --warn:#ffb020;
+      --shadow: 0 18px 50px rgba(0,0,0,.55);
+      --shadow2: 0 10px 30px rgba(0,0,0,.45);
+      --r12: 14px; --r16: 18px; --r20: 22px;
+      --pad: clamp(16px, 3.3vw, 24px);
+      --maxw: 980px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing:border-box }
+    html, body { height:100% }
+    body {
+      margin:0;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background: 
+        radial-gradient(1200px 900px at 15% 10%, rgba(66,255,183,.18), transparent 55%),
+        radial-gradient(1000px 700px at 85% 20%, rgba(200,255,97,.12), transparent 55%),
+        radial-gradient(900px 650px at 55% 92%, rgba(255,77,77,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    .app { min-height:100dvh; display:grid; grid-template-rows: auto 1fr auto; }
+    header { position:sticky; top:0; z-index: 20; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.08); background: linear-gradient(180deg, rgba(12,13,18,.78), rgba(12,13,18,.35)); }
+    .topbar { max-width: var(--maxw); margin: 0 auto; padding: 14px var(--pad); display:flex; align-items:center; justify-content:space-between; gap: 12px; }
+    .brand { display:flex; align-items:center; gap: 12px; min-width: 0; }
+    .mark { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--mint), var(--lime)); box-shadow: 0 10px 25px rgba(66,255,183,.2); }
+    .brand h1 { margin:0; font-family: Fraunces, serif; font-size: clamp(18px, 3.1vw, 22px); }
+    .brand .sub { display:block; font-size: 12px; color: var(--muted); }
+    .iconbtn { border: 1px solid var(--stroke); background: rgba(255,255,255,.05); color: var(--text); border-radius: 12px; padding: 10px 12px; cursor:pointer; display:flex; align-items:center; gap: 8px; font-weight: 600; font-size: 13px; }
+    main { max-width: var(--maxw); margin: 0 auto; width: 100%; padding: 18px var(--pad) 26px; display:grid; gap: 18px; }
+    .grid { display:grid; grid-template-columns: 1.1fr .9fr; gap: 16px; align-items: start; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .panel { border-radius: var(--r20); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.045)); border: 1px solid rgba(255,255,255,.10); box-shadow: var(--shadow); position:relative; overflow:hidden; }
+    .panel-inner { position:relative; padding: 18px; }
+    .inputRow { display:grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    .field input { width:100%; padding: 14px 14px 14px 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.28); color: var(--text); outline:none; font-size: 16px; font-weight: 600; transition: all .2s var(--ease); }
+    .field input:focus { border-color: var(--mint); box-shadow: 0 0 0 4px rgba(66,255,183,.15); }
+    .primary { background: linear-gradient(135deg, var(--mint), var(--lime)); color: #06110a; padding: 13px 20px; border-radius: 14px; border:none; font-weight: 900; cursor:pointer; }
+    .quick { display:flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .chip { border-radius: 999px; padding: 8px 14px; border: 1px solid var(--stroke); background: rgba(255,255,255,.05); color: var(--text); cursor:pointer; font-weight: 700; font-size: 13px; }
+    .statGrid { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .statCard { border-radius: var(--r16); background: rgba(0,0,0,.20); border: 1px solid var(--stroke); padding: 14px; }
+    .statWide { grid-column: 1 / -1; }
+    .list { border-radius: var(--r20); border: 1px solid var(--stroke); background: rgba(255,255,255,.03); overflow:hidden; }
+    .item { display:grid; grid-template-columns: 1fr auto; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.06); align-items:center; }
+    .danger { border: 1px solid rgba(255,77,77,.3); background: rgba(255,77,77,.1); color: white; padding: 8px 12px; border-radius: 10px; cursor:pointer; font-size: 12px; font-weight: 700; }
+    .reveal { opacity:0; transform: translateY(10px); transition: all .5s var(--ease); }
+    .reveal.in { opacity:1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="mark"></div>
+          <h1>TipTracker Pro <span class="sub">Schnell erfassen · sauber auswerten</span></h1>
+        </div>
+        <div class="actions">
+          <button class="iconbtn" id="btnExport">Export</button>
+          <button class="iconbtn" id="btnReset">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="grid">
+        <article class="panel reveal">
+          <div class="panel-inner">
+            <h2 style="margin:0 0 10px 0; font-family:Fraunces,serif">Neuer Eintrag</h2>
+            <div class="inputRow">
+              <div class="field">
+                <span style="position:absolute; left:16px; top:50%; transform:translateY(-50%); opacity:.6; font-weight:800">€</span>
+                <input id="tipInput" type="number" inputmode="decimal" step="0.01" placeholder="0,00" autofocus>
+              </div>
+              <button class="primary" id="btnAdd">Speichern</button>
+            </div>
+            <div class="quick">
+              <button class="chip" data-add="2">+2€</button>
+              <button class="chip" data-add="5">+5€</button>
+              <button class="chip" data-add="10">+10€</button>
+              <button class="chip" data-add="20">+20€</button>
+            </div>
+          </div>
+        </article>
+
+        <aside class="panel reveal">
+          <div class="panel-inner">
+            <h2 style="margin:0 0 14px 0; font-family:Fraunces,serif">Statistik <span id="yearLabel" style="font-size:14px; opacity:.5"></span></h2>
+            <div class="statGrid">
+              <div class="statCard"><span>Heute</span><strong id="statToday" style="display:block; font-size:20px">0,00 €</strong></div>
+              <div class="statCard"><span>Monat</span><strong id="statMonth" style="display:block; font-size:20px">0,00 €</strong></div>
+              <div class="statCard statWide"><span>Gesamt</span><strong id="statYear" style="display:block; font-size:24px; color:var(--mint)">0,00 €</strong></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="reveal">
+        <h3 style="font-family:Fraunces,serif; margin-bottom:10px">Letzte Einträge</h3>
+        <div class="list" id="historyList"></div>
+      </section>
+    </main>
+
+    <footer style="padding:20px; text-align:center; font-size:12px; opacity:.5">
+      Lokal gespeichert &bull; PWA Ready
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'myTips_v2';
+    let tips = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const el = {
+      tipInput: document.getElementById('tipInput'),
+      btnAdd: document.getElementById('btnAdd'),
+      historyList: document.getElementById('historyList'),
+      statToday: document.getElementById('statToday'),
+      statMonth: document.getElementById('statMonth'),
+      statYear: document.getElementById('statYear'),
+      yearLabel: document.getElementById('yearLabel')
+    };
+
+    function updateUI() {
+      // Sortieren ohne das Original-Array permanent zu verdrehen
+      const sortedTips = [...tips].sort((a, b) => new Date(b.date) - new Date(a.date));
+      const now = new Date();
+      el.yearLabel.textContent = now.getFullYear();
+
+      const startDay = new Date().setHours(0,0,0,0);
+      const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      const startYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+      const calc = (list) => list.reduce((sum, t) => sum + t.amount, 0);
+      const fmt = (v) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
+
+      el.statToday.textContent = fmt(calc(tips.filter(t => new Date(t.date).getTime() >= startDay)));
+      el.statMonth.textContent = fmt(calc(tips.filter(t => new Date(t.date).getTime() >= startMonth)));
+      el.statYear.textContent = fmt(calc(tips.filter(t => new Date(t.date).getTime() >= startYear)));
+
+      el.historyList.innerHTML = sortedTips.length ? '' : '<div style="padding:20px; opacity:.5">Noch keine Einträge</div>';
+      sortedTips.slice(0, 20).forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:800">${fmt(t.amount)}</div>
+            <div style="font-size:11px; opacity:.6">${new Date(t.date).toLocaleString('de-DE')}</div>
+          </div>
+          <button class="danger" onclick="deleteTip(${t.id})">Löschen</button>
+        `;
+        el.historyList.appendChild(div);
+      });
+    }
+
+    function addTip(amt) {
+      const val = amt || el.tipInput.value.replace(',', '.');
+      const amount = parseFloat(val);
+
+      if (isNaN(amount) || amount <= 0) {
+        el.tipInput.style.transform = 'translateX(5px)';
+        setTimeout(() => el.tipInput.style.transform = 'none', 100);
+        return;
+      }
+
+      tips.push({ id: Date.now(), amount, date: new Date().toISOString() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tips));
+      
+      // Visuelles Feedback
+      el.tipInput.style.background = 'rgba(66,255,183,0.2)';
+      setTimeout(() => el.tipInput.style.background = 'rgba(0,0,0,.28)', 300);
+      
+      el.tipInput.value = '';
+      updateUI();
+    }
+
+    function deleteTip(id) {
+      if (!confirm('Eintrag löschen?')) return;
+      tips = tips.filter(t => t.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tips));
+      updateUI();
+    }
+
+    el.btnAdd.onclick = () => addTip();
+    document.querySelectorAll('.chip').forEach(c => {
+      c.onclick = () => addTip(c.dataset.add);
+    });
+
+    // Export Funktion
+    document.getElementById('btnExport').onclick = () => {
+      if(!tips.length) return alert('Keine Daten');
+      let csv = 'Datum;Betrag\n' + tips.map(t => `${new Date(t.date).toLocaleString()};${t.amount.toString().replace('.',',')}`).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `Tips_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    };
+
+    document.getElementById('btnReset').onclick = () => {
+      if(confirm('Alle Daten unwiderruflich löschen?')) { tips = []; localStorage.clear(); updateUI(); }
+    };
+
+    // Reveal Animation
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => e.isIntersecting && e.target.classList.add('in'));
+    });
+    document.querySelectorAll('.reveal').forEach(r => observer.observe(r));
+
+    // Service Worker Korrektur
+    if ('serviceWorker' in navigator) {
+      const sw = `
+        const C = 'v1';
+        self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.add(location.href))));
+        self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+      `;
+      const blob = new Blob([sw], {type: 'text/javascript'});
+      navigator.serviceWorker.register(URL.createObjectURL(blob));
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
